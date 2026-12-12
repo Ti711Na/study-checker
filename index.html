@@ -2,40 +2,48 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>受験勉強チェック</title>
-<meta name="claude:search" content="高校受験の勉強計画と毎日のチェックリスト。時間割、タイマー、週間チェック、学習ログ、点数記録があり、報告文やデータをコピーして家族に送れる。スマホ向けの学習記録アプリ。">
+<meta name="theme-color" content="#2f5bd3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>勉強チェック</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2233;--sub:#667085;--line:#e1e5ee;--ac:#2f5bd3;--acs:#e8eefc;--ok:#1d8a5b;--oks:#e3f4ec;--warn:#b25e09}
 @media (prefers-color-scheme:dark){:root{--bg:#11141b;--card:#1a1f29;--ink:#e8ebf2;--sub:#9aa3b5;--line:#2c3342;--ac:#7c9cff;--acs:#232c47;--ok:#4cc38a;--oks:#173428;--warn:#f0a85a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif;padding-bottom:76px}
-main{max-width:520px;margin:auto;padding:12px}
+body.tm{padding-bottom:170px}
+main{max-width:520px;margin:auto;padding:12px;padding-top:max(12px,env(safe-area-inset-top))}
 h2{font-size:15px;margin:0 0 8px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+button:disabled{opacity:.45}
 button.p{background:var(--ac);border-color:var(--ac);color:var(--card);font-weight:600}
 input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .sub{color:var(--sub);font-size:13px}
 .row{display:flex;gap:8px;align-items:center}
 .grow{flex:1;min-width:0}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .counts .card{margin:0;text-align:center;padding:10px}
 .counts b{font-size:28px;display:block;line-height:1.2;color:var(--ac)}
-.slot{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stats{display:flex;justify-content:space-around;margin-bottom:10px;font-size:14px}
+.stats b{font-size:18px}
+.slot{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .chk{width:44px;height:44px;border-radius:50%;flex:none;font-size:20px;padding:0}
+.go{width:44px;padding:0;flex:none;color:var(--ac);font-size:18px}
 .on .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}
 .on .nm{color:var(--ok)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:var(--ok)}
-.timer{font-size:34px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.clear{background:var(--oks);color:var(--ok);font-weight:700;text-align:center;padding:10px;border-radius:10px;margin-top:8px}
+.note{background:var(--acs);border-radius:10px;padding:10px;margin-bottom:10px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .cal button{min-height:40px;padding:0;font-size:12px}
 .cal .l1{background:var(--acs)}.cal .l2{background:var(--oks);border-color:var(--ok)}.cal .l3{background:var(--ok);color:var(--card)}
@@ -47,14 +55,17 @@ label.ck input{width:22px;height:22px;flex:none}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--sub)}
 nav button.sel{background:var(--acs);color:var(--ac);font-weight:700}
+#tbar{position:fixed;left:8px;right:8px;bottom:calc(62px + env(safe-area-inset-bottom));max-width:504px;margin:auto;background:var(--card);border:2px solid var(--ac);border-radius:14px;padding:10px 12px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.tt{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 #banner{background:var(--warn);color:var(--card);padding:10px;border-radius:10px;margin-bottom:10px;display:none}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;display:none;width:max-content;max-width:90%}
+#toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;display:none;width:max-content;max-width:90%;z-index:9}
 </style>
 <main><div id="banner"></div><div id="view"></div></main>
+<div id="tbar" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <nav id="nav"></nav>
 <script>
-const KEY='juken-check-v1';
+const KEY='juken-check-v1',TK=KEY+'-timer';
 const DOW='日月火水木金土';
 const EXAMS=[['第1志望','2027-01-13'],['第2志望','2027-03-03']];
 const PHASES=['フェーズ1：記述力（第1志望対策）','フェーズ2：5教科の弱点補強','フェーズ3：過去問'];
@@ -75,6 +86,7 @@ const BASE=[
 const blank=()=>({v:1,days:{},weeks:{},scores:[],tpl:{}});
 let storageOK=true,own=blank(),viewing=null;
 try{const s=localStorage.getItem(KEY);if(s)own=Object.assign(blank(),JSON.parse(s))}catch(e){storageOK=false}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const S=()=>viewing||own;
 function save(){if(viewing)return;try{localStorage.setItem(KEY,JSON.stringify(own));storageOK=true}catch(e){storageOK=false}}
 const $=s=>document.querySelector(s);
@@ -82,104 +94,158 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=date(s);d.setDate(d.getDate()+n);return iso(d)};
-const today=()=>iso(new Date());
+// 午前3時までは前の日の勉強として数える
+const today=()=>iso(new Date(Date.now()-3*36e5));
 const md=s=>{const d=date(s);return `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）`};
+const ago=s=>Math.round((date(today())-date(s))/864e5);
 const monday=s=>add(s,-((date(s).getDay()+6)%7));
 const phase=s=>s<=EXAMS[0][1]?0:s<'2027-02-08'?1:2;
 const tpl=s=>{const p=phase(s),w=date(s).getDay();return S().tpl[p+'-'+w]||BASE[p][w]};
 const day=s=>S().days[s]||{done:{}};
 const editDay=s=>own.days[s]||(own.days[s]={done:{}});
+const maxIdx=(s,d)=>Math.max(tpl(s).length,...Object.keys(d.done).map(k=>+k+1),...Object.keys(d.names||{}).map(k=>+k+1));
 // チェック済みのコマは、チェックした時の名前を残す
-function slots(s){const d=day(s),t=tpl(s),n=Math.max(t.length,...Object.keys(d.done).map(k=>+k+1));
- return Array.from({length:n},(_,i)=>({i,on:!!d.done[i],name:d.done[i]||(d.names&&d.names[i])||t[i]||''})).filter(x=>x.name)}
+function slots(s){const d=day(s),t=tpl(s),nm=d.names||{};
+ return Array.from({length:maxIdx(s,d)},(_,i)=>({i,on:!!d.done[i],extra:i>=t.length,name:d.done[i]||nm[i]||t[i]||''})).filter(x=>x.name)}
 const minutes=s=>Object.keys(day(s).done).length*50+(day(s).review?20:0);
 const hm=m=>`${Math.floor(m/60)}時間${m%60}分`;
 const week=s=>Array.from({length:7},(_,i)=>add(monday(s),i));
+const weekMin=s=>week(s).reduce((a,d)=>a+minutes(d),0);
+function streak(){let s=today(),n=0;if(!minutes(s))s=add(s,-1);while(minutes(s)){n++;s=add(s,-1)}return n}
 function tally(s){const n=week(s).flatMap(d=>Object.values(day(d).done));
  const c=r=>n.filter(x=>r.test(x)).length;
  return [['英作文',c(/英作文/),3],['数学の証明',c(/証明/),2],['関数',c(/関数/),1],['国語の記述・作文',c(/国語.*(記述|作文|実用)/),3]]}
+const hasData=()=>Object.keys(own.days).length>0||own.scores.length>0;
 
+// ---- タイマー ----
+let T=null;
+try{const r=localStorage.getItem(TK);if(r){const o=JSON.parse(r);T=typeof o==='number'?(o>Date.now()?{end:o,min:50,name:'タイマー'}:null):o}}catch(e){}
+function saveT(){try{T?localStorage.setItem(TK,JSON.stringify(T)):localStorage.removeItem(TK)}catch(e){}}
+let wl=null,ac=null;
+async function lock(){try{if(T&&T.end&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){try{if(!ac)return;const t0=ac.currentTime;[0,.4,.8].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.3,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.3);o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+.32)})}catch(e){}}
+const left=()=>T?(T.end?Math.max(0,T.end-Date.now()):T.left||0):0;
+const mmss=ms=>{const s=Math.ceil(ms/1000);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+function startT(min,name,slot){if(T&&!T.done&&!arm('start','タイマー中です。もう一度押すと新しく始めます'))return;
+ audio();T={end:Date.now()+min*6e4,min,name,slot};saveT();lock();bar();toast('スタート！画面はつけたままになります')}
+function tick(){
+ if(T&&T.end&&Date.now()>=T.end){T.end=0;T.left=0;T.done=true;saveT();unlock();beep();try{navigator.vibrate([400,200,400,200,400])}catch(e){}bar();return}
+ const el=$('#tt');if(el&&T&&!T.done)el.textContent=mmss(left())}
+const slotDone=sl=>{const d=own.days[sl.date];return !!d&&(sl.i==='r'?!!d.review:!!d.done[sl.i])};
+function bar(){const b=$('#tbar');document.body.classList.toggle('tm',!!T);if(!T){b.style.display='none';return}b.style.display='block';
+ if(T.done){b.innerHTML=`<b>⏰ ${esc(T.name)} おわり！おつかれさま</b><div class="row" style="margin-top:8px">${T.slot&&!slotDone(T.slot)?`<button class="p grow" data-a="tdone">完了にする</button>`:''}<button class="grow" data-a="tclose">閉じる</button></div>`;return}
+ b.innerHTML=`<div class="row"><div class="grow"><div class="sub">${esc(T.name)}${T.end?'':'（一時停止中）'}</div><div id="tt" class="tt">${mmss(left())}</div></div>${T.end?'<button data-a="tpause">一時停止</button>':'<button class="p" data-a="tresume">再開</button>'}<button data-a="tstop">やめる</button></div>`}
+
+// ---- 共有 ----
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2500)}
+function copy(text){const fail=()=>{tab='share';render();const o=$('#out');o.style.display='block';o.value=text;o.select();toast('長押しで全部コピーしてください')};
+ try{navigator.clipboard.writeText(text).then(()=>toast('コピーしました。LINEに貼り付けて送れます'),fail)}catch(e){fail()}}
+async function shareText(text){if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}copy(text)}
+async function pack(o){const j=JSON.stringify(o);if(!window.CompressionStream)return j;
+ const b=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return 'SC1:'+btoa(s)}
+async function unpack(t){const k=t.indexOf('SC1:');
+ if(k>=0){const b=Uint8Array.from(atob(t.slice(k+4).replace(/\s/g,'')),c=>c.charCodeAt(0));t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+ else t=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);
+ const o=JSON.parse(t);if(o.v!==1||typeof o.days!=='object'||!Array.isArray(o.scores))throw 0;
+ const r=Object.assign(blank(),o);for(const k in r.days)if(!r.days[k].done)r.days[k].done={};return r}
+async function readIn(){try{return await unpack($('#in').value)}catch(e){toast('データが正しくありません。全部コピーできているか確認してください');return null}}
+const HEAD='【勉強チェックの記録データ】\nアプリの「共有」→「受け取った記録」に貼り付けると見られます\n';
+function report(kind){
+ if(kind==='day'){const d=day(cur);return [`【勉強報告】${md(cur)}　${hm(minutes(cur))}`,...slots(cur).map(x=>(x.on?'■ ':'□ ')+x.name),(d.review?'■':'□')+' 復習',d.memo?'メモ：'+d.memo:''].filter(Boolean).join('\n')}
+ const m=monday(cur),w=S().weeks[m]||{};
+ return [`【週の報告】${md(m)}〜${md(add(m,6))}　合計${hm(weekMin(cur))}`,...week(cur).map(d=>`${md(d)} ${hm(minutes(d))}`),'',...tally(cur).map(([n,c,g])=>`${n} ${c}/${g}回`),'',...WEEKLY.map((t,i)=>(w[i]?'■ ':'□ ')+t)].join('\n')}
+let armed={k:'',t:0};
+function arm(k,msg){if(armed.k===k&&Date.now()-armed.t<5000){armed={k:'',t:0};return true}armed={k,t:Date.now()};toast(msg);return false}
+
+// ---- 画面 ----
 let tab='today',cur=today(),month=today().slice(0,7);
 const V={};
-V.today=()=>{const list=slots(cur),d=day(cur),done=list.filter(x=>x.on).length+(d.review?1:0),all=list.length+1,ro=viewing?'disabled':'';
- const exam=EXAMS.find(e=>e[1]===cur);
- return `<div class="counts">${EXAMS.map(([n,x])=>{const k=Math.round((date(x)-date(today()))/864e5);return `<div class="card"><span class="sub">${n}</span><b>${k>0?k:k?'済':'本番'}</b><span class="sub">${k>0?'日 ・ ':''}${md(x)}</span></div>`}).join('')}</div>
+V.today=()=>{const d=day(cur),ex=EXAMS.find(e=>e[1]===cur),fut=cur>today(),ro=viewing||fut?'disabled':'';
+ const list=ex?[]:slots(cur),done=list.filter(x=>x.on).length+(d.review?1:0),all=list.length+1;
+ const bk=own.lastBackup?ago(own.lastBackup):null,needBk=!viewing&&hasData()&&(bk===null||bk>=7);
+ const editBtn=x=>viewing||x.on?'':`<button data-a="rename" data-v="${x.i}">変更</button>`;
+ return `<div class="counts">${EXAMS.map(([n,x])=>{const k=ago(x)*-1;return `<div class="card"><span class="sub">${n}</span><b>${k>0?k:k?'済':'本番'}</b><span class="sub">${k>0?'日 ・ ':''}${md(x)}</span></div>`}).join('')}</div>
+ <div class="stats"><span>🔥 連続 <b>${streak()}</b> 日</span><span>今週 <b>${hm(weekMin(today()))}</b></span></div>
+ ${needBk?`<div class="note row"><span class="grow">${bk===null?'記録の控えをまだ送っていません':`最後に控えを送ってから${bk}日`}。消えたときのために送っておこう</span><button data-a="tab" data-v="share">送る</button></div>`:''}
  <div class="card"><div class="row"><button data-a="day" data-v="-1" aria-label="前の日">‹</button><div class="grow" style="text-align:center"><b>${md(cur)}${cur===today()?' 今日':''}</b><div class="sub">${PHASES[phase(cur)]}</div></div><button data-a="day" data-v="1" aria-label="次の日">›</button></div>
- <div class="bar"><i style="width:${done/all*100}%"></i></div><div class="sub">${done}/${all} 完了 ・ ${hm(minutes(cur))}</div>
- ${exam?`<p><b>${exam[0]}の本番。いつも通りで。</b></p>`:''}
- ${list.map(x=>`<div class="slot ${x.on?'on':''}"><button class="chk" data-a="done" data-v="${x.i}" aria-pressed="${x.on}" aria-label="${esc(x.name)}を完了" ${ro}>✓</button><div class="grow"><div class="sub">${x.i+1}コマ目・50分</div><b class="nm">${esc(x.name)}</b></div>${viewing||x.on?'':`<button data-a="rename" data-v="${x.i}">変更</button>`}</div><div id="ed${x.i}"></div>`).join('')}
- <div class="slot ${d.review?'on':''}"><button class="chk" data-a="review" aria-pressed="${!!d.review}" aria-label="復習を完了" ${ro}>✓</button><div class="grow"><div class="sub">20分</div><b class="nm">復習</b></div></div></div>
- ${viewing?'':`<div class="card"><h2>タイマー</h2><div class="timer" id="timer">50:00</div><div class="row"><button class="p grow" data-a="start" data-v="50">50分</button><button class="grow" data-a="start" data-v="20">20分</button><button class="grow" data-a="start" data-v="10">10分</button><button data-a="stop">停止</button></div></div>`}
- <div class="card"><h2>ひとことメモ</h2><textarea rows="3" data-f="memo" placeholder="できたこと・むずかしかったこと" ${ro}>${esc(d.memo)}</textarea></div>
- <button class="p" style="width:100%" data-a="report" data-v="day">この日の報告をコピー</button>`};
+ ${cur!==today()?`<div style="text-align:center"><button data-a="open" data-v="${today()}" style="min-height:32px;padding:2px 12px;margin-top:6px">今日に戻る</button></div>`:''}
+ ${ex?`<p style="text-align:center;font-size:17px"><b>${ex[0]}の本番！</b><br>いつも通りで大丈夫。がんばれ！</p>`:`
+ <div class="bar"><i style="width:${done/all*100}%"></i></div><div class="sub">${done}/${all} 完了 ・ ${hm(minutes(cur))}${fut?' ・ まだ先の日です（予定の確認だけ）':''}</div>
+ ${done===all?'<div class="clear">🎉 今日の分クリア！おつかれさま</div>':''}
+ ${list.map(x=>`<div class="slot ${x.on?'on':''}"><button class="chk" data-a="done" data-v="${x.i}" aria-pressed="${x.on}" aria-label="${esc(x.name)}を完了" ${ro}>✓</button><div class="grow"><div class="sub">${x.extra?'追加':x.i+1+'コマ目'}・50分</div><b class="nm">${esc(x.name)}</b></div>${x.on||ro?'':`<button class="go" data-a="go" data-v="${x.i}" aria-label="${esc(x.name)}のタイマーを始める">▶</button>`}${editBtn(x)}</div><div id="ed${x.i}"></div>`).join('')}
+ <div class="slot ${d.review?'on':''}"><button class="chk" data-a="review" aria-pressed="${!!d.review}" aria-label="復習を完了" ${ro}>✓</button><div class="grow"><div class="sub">20分</div><b class="nm">復習</b></div>${d.review||ro?'':`<button class="go" data-a="go" data-v="r" aria-label="復習のタイマーを始める">▶</button>`}</div>
+ ${ro?'':`<div id="edadd"><button data-a="addslot" style="width:100%;margin-top:6px">＋ 勉強を追加</button></div>`}`}</div>
+ ${viewing?'':`<div class="card"><h2>タイマーだけ使う</h2><div class="row"><button class="p grow" data-a="free" data-v="50">50分</button><button class="grow" data-a="free" data-v="20">20分</button><button class="grow" data-a="free" data-v="10">休憩10分</button></div><p class="sub" style="margin:8px 0 0">各コマの ▶ で始めると、終わったときにそのまま完了にできます。タイマー中は画面がつきっぱなしになるので、充電しながらがおすすめ。</p></div>`}
+ <div class="card"><h2>ひとことメモ</h2><textarea rows="3" data-f="memo" placeholder="できたこと・むずかしかったこと" ${viewing?'disabled':''}>${esc(d.memo)}</textarea></div>
+ <button class="p" style="width:100%" data-a="report" data-v="day">この日の報告を送る</button>`};
 V.week=()=>{const m=monday(cur),w=S().weeks[m]||{};
- return `<div class="card"><div class="row"><button data-a="day" data-v="-7" aria-label="前の週">‹</button><div class="grow" style="text-align:center"><b>${md(m)}〜${md(add(m,6))}</b><div class="sub">合計 ${hm(week(cur).reduce((a,d)=>a+minutes(d),0))}</div></div><button data-a="day" data-v="7" aria-label="次の週">›</button></div></div>
+ return `<div class="card"><div class="row"><button data-a="day" data-v="-7" aria-label="前の週">‹</button><div class="grow" style="text-align:center"><b>${md(m)}〜${md(add(m,6))}</b><div class="sub">合計 ${hm(weekMin(cur))}</div></div><button data-a="day" data-v="7" aria-label="次の週">›</button></div></div>
  <div class="card"><h2>回数の目安（チェックから自動集計）</h2>${tally(cur).map(([n,c,g])=>`<div class="row"><span class="grow">${n}</span><b>${c}/${g}回${c>=g?' ✓':''}</b></div><div class="bar"><i style="width:${Math.min(1,c/g)*100}%"></i></div>`).join('')}</div>
  <div class="card"><h2>毎週のチェック</h2>${WEEKLY.map((t,i)=>`<label class="ck"><input type="checkbox" data-f="weekly" data-v="${i}" ${w[i]?'checked':''} ${viewing?'disabled':''}><span>${t}</span></label>`).join('')}</div>
- <button class="p" style="width:100%" data-a="report" data-v="week">この週の報告をコピー</button>`};
+ <button class="p" style="width:100%" data-a="report" data-v="week">この週の報告を送る</button>`};
 V.log=()=>{const first=month+'-01',pad=date(first).getDay();let cells=[...DOW].map(c=>`<span class="sub">${c}</span>`).join('')+'<span></span>'.repeat(pad);
  for(let s=first;s.startsWith(month);s=add(s,1)){const m=minutes(s),goal=[0,6].includes(date(s).getDay())?250:120;cells+=`<button class="${m>=goal?'l3':m>=goal/2?'l2':m?'l1':''}" data-a="open" data-v="${s}" aria-label="${md(s)} ${m}分">${+s.slice(8)}</button>`}
- const ws=[5,4,3,2,1,0].map(k=>{const m=add(monday(today()),-7*k);return [m,week(m).reduce((a,d)=>a+minutes(d),0)]}),max=Math.max(60,...ws.map(x=>x[1]));
+ const ws=[5,4,3,2,1,0].map(k=>{const m=add(monday(today()),-7*k);return [m,weekMin(m)]}),max=Math.max(60,...ws.map(x=>x[1]));
  const hist=Object.keys(S().days).filter(s=>minutes(s)||day(s).memo).sort().reverse();
  return `<div class="card"><div class="row"><button data-a="month" data-v="-1" aria-label="前の月">‹</button><b class="grow" style="text-align:center">${month.replace('-','年')}月</b><button data-a="month" data-v="1" aria-label="次の月">›</button></div><div class="cal">${cells}</div><div class="sub">色が濃いほど長く勉強した日。タップで開きます。</div></div>
  <div class="card"><h2>週ごとの勉強時間</h2><div class="wk">${ws.map(([m,v])=>`<div>${(v/60).toFixed(1)}h<i style="height:${v/max*70}px"></i>${+m.slice(5,7)}/${+m.slice(8)}</div>`).join('')}</div></div>
  <div class="card"><h2>点数の記録</h2>${viewing?'':`<input type="date" id="sd" value="${today()}" aria-label="日付"><input id="ss" placeholder="教科・内容（例：数学 過去問R5）" style="margin-top:6px"><input id="sp" placeholder="点数／できたこと" style="margin-top:6px"><input id="sn" placeholder="次に直すこと" style="margin-top:6px"><button class="p" data-a="score" style="margin-top:6px;width:100%">記録する</button>`}
  ${[...S().scores].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="slot"><div class="grow"><div class="sub">${md(x.date)}</div><b>${esc(x.subject)}</b> ${esc(x.score)}${x.next?`<div class="sub">次：${esc(x.next)}</div>`:''}</div>${viewing?'':`<button data-a="delscore" data-v="${esc(x.id)}">削除</button>`}</div>`).join('')||'<p class="sub">まだ記録がありません。</p>'}</div>
  <div class="card"><h2>毎日のログ</h2>${hist.map(s=>`<div class="slot" data-a="open" data-v="${s}"><div class="grow"><b>${md(s)}</b> <span class="sub">${hm(minutes(s))}</span><div class="sub">${esc(Object.values(day(s).done).join('、'))}</div>${day(s).memo?`<div>${esc(day(s).memo)}</div>`:''}</div></div>`).join('')||'<p class="sub">チェックするとここに残ります。</p>'}</div>`};
-V.share=()=>`<div class="card"><h2>記録を家族に送る</h2><p class="sub">下のボタンで記録データをコピーして、LINEなどに貼り付けて送ります。</p><button class="p" data-a="export" style="width:100%">記録データをコピー</button><textarea id="out" rows="3" readonly style="display:none;margin-top:8px"></textarea></div>
- <div class="card"><h2>受け取った記録を見る・戻す</h2><textarea id="in" rows="4" placeholder="送られた記録データをここに貼り付け"></textarea><div class="row" style="margin-top:6px"><button class="p grow" data-a="view">見るだけ</button><button class="grow" data-a="restore">このスマホに復元</button></div><p class="sub">「見るだけ」は自分のスマホの記録を変えません。機種変更のときは「復元」。</p></div>
- <div class="card"><h2>使いはじめ</h2><p class="sub">Chromeで開き、右上の ⋮ →「ホーム画面に追加」。記録はこのスマホのブラウザ内に保存され、自動では他の端末に送られません。週に一度はデータをコピーして控えておくと安心です。</p></div>
- <div class="card"><h2>時間割の決まり</h2><p class="sub">フェーズ1は計画書どおり。フェーズ2（1/14〜）と3（2/8〜）の割り振りは案です。「今日」の「変更」で、その日だけ、または毎週分を書き換えられます。</p></div>`;
+V.share=()=>{const bk=own.lastBackup?ago(own.lastBackup):null;
+ return `<div class="card"><h2>記録を送る・控えを取る</h2><p class="sub">記録はこのスマホの中だけにあります。週に一度はLINEで家族に送っておくと、見てもらえるうえ、消えたときに戻せます。</p><p class="sub">最後に送った日：${bk===null?'まだ':bk===0?'今日':bk+'日前'}</p><button class="p" data-a="export" style="width:100%">記録データを送る</button><button data-a="file" style="width:100%;margin-top:6px">ファイルで保存</button><textarea id="out" rows="3" readonly style="display:none;margin-top:8px"></textarea></div>
+ <div class="card"><h2>受け取った記録を見る・戻す</h2><textarea id="in" rows="4" placeholder="送られてきた記録データをここに貼り付け"></textarea><label class="sub" style="display:block;margin:6px 0">または保存したファイルを選ぶ：<input type="file" id="fin" accept=".txt,.json,text/plain"></label><div class="row"><button class="p grow" data-a="view">見るだけ</button><button class="grow" data-a="restore">このスマホに戻す</button></div><p class="sub">「見るだけ」は自分のスマホの記録を変えません。機種変更や記録が消えたときは「戻す」。</p></div>
+ <div class="card"><h2>使い方</h2><p class="sub">Chromeの ⋮ →「ホーム画面に追加」（または「アプリをインストール」）で、アプリのように使えます。一度開けば電波がなくても動きます。</p><p class="sub">フェーズ2（1/14〜）とフェーズ3（2/8〜）の時間割は仮のものです。「今日」の「変更」で、自分に合わせて直してOK。</p></div>`};
 
 function render(){
  $('#nav').innerHTML=[['today','今日'],['week','今週'],['log','ログ'],['share','共有']].map(([k,n])=>`<button class="${k===tab?'sel':''}" data-a="tab" data-v="${k}">${n}</button>`).join('');
  $('#view').innerHTML=V[tab]();
  const b=$('#banner');b.style.display=viewing||!storageOK?'block':'none';
  b.innerHTML=viewing?'受け取った記録を表示中（編集不可） <button data-a="close" style="color:var(--ink)">自分の記録に戻る</button>':'このブラウザでは記録を保存できません。Chromeで開き直してください。';
- tick()}
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2500)}
-function copy(text){const fail=()=>{tab='share';render();const o=$('#out');o.style.display='block';o.value=text;o.select();toast('長押しで全部コピーしてください')};
- try{navigator.clipboard.writeText(text).then(()=>toast('コピーしました。LINEに貼り付けて送れます'),fail)}catch(e){fail()}}
-function report(kind){
- if(kind==='day'){const d=day(cur);return [`【勉強報告】${md(cur)}　${hm(minutes(cur))}`,...slots(cur).map(x=>(x.on?'■ ':'□ ')+x.name),(d.review?'■':'□')+' 復習',d.memo?'メモ：'+d.memo:''].filter(Boolean).join('\n')}
- const m=monday(cur),w=S().weeks[m]||{};
- return [`【週の報告】${md(m)}〜${md(add(m,6))}　合計${hm(week(cur).reduce((a,d)=>a+minutes(d),0))}`,...week(cur).map(d=>`${md(d)} ${hm(minutes(d))}`),'',...tally(cur).map(([n,c,g])=>`${n} ${c}/${g}回`),'',...WEEKLY.map((t,i)=>(w[i]?'■ ':'□ ')+t)].join('\n')}
-function parse(){try{const o=JSON.parse($('#in').value.trim());
- if(o.v!==1||typeof o.days!=='object'||!Array.isArray(o.scores))throw 0;
- const r=Object.assign(blank(),o);for(const k in r.days)if(!r.days[k].done)r.days[k].done={};return r}catch(e){toast('データが正しくありません。全部コピーできているか確認してください');return null}}
-let armed=0;
+ bar()}
 const A={
- tab:v=>{tab=v},
+ tab:v=>{tab=v;scrollTo(0,0)},
  day:v=>{cur=add(cur,+v)},
  open:v=>{cur=v;tab='today';scrollTo(0,0)},
  month:v=>{const d=date(month+'-15');d.setMonth(d.getMonth()+ +v);month=iso(d).slice(0,7)},
  done:v=>{const name=slots(cur).find(x=>x.i==v).name,d=editDay(cur);d.done[v]?delete d.done[v]:d.done[v]=name},
  review:()=>{const d=editDay(cur);d.review=!d.review},
- rename:v=>{const x=slots(cur).find(x=>x.i==v);$('#ed'+v).innerHTML=`<input id="nm" value="${esc(x.name)}" aria-label="コマの内容"><div class="row" style="margin:6px 0"><button class="p grow" data-a="rday" data-v="${v}">この日だけ</button><button class="grow" data-a="rweek" data-v="${v}">毎週${DOW[date(cur).getDay()]}曜</button></div>`;return true},
+ rename:v=>{const x=slots(cur).find(x=>x.i==v);$('#ed'+v).innerHTML=`<input id="nm" value="${esc(x.name)}" aria-label="コマの内容"><div class="row" style="margin:6px 0">${x.extra?`<button class="p grow" data-a="rday" data-v="${v}">名前を変える</button><button class="grow" data-a="rdel" data-v="${v}">削除</button>`:`<button class="p grow" data-a="rday" data-v="${v}">この日だけ</button><button class="grow" data-a="rweek" data-v="${v}">毎週${DOW[date(cur).getDay()]}曜</button>`}</div>`;return true},
  rday:v=>{const n=$('#nm').value.trim();if(n){const d=editDay(cur);(d.names||(d.names={}))[v]=n}},
  rweek:v=>{const n=$('#nm').value.trim();if(n){const t=[...tpl(cur)];t[v]=n;own.tpl[phase(cur)+'-'+date(cur).getDay()]=t;const d=own.days[cur];if(d&&d.names)delete d.names[v]}},
- report:v=>{copy(report(v));return true},
- export:()=>{copy(JSON.stringify(own));return true},
- view:()=>{const o=parse();if(!o)return true;viewing=o;tab='log'},
+ rdel:v=>{const d=editDay(cur);if(d.names)delete d.names[v]},
+ addslot:()=>{$('#edadd').innerHTML=`<input id="nm" placeholder="例：理科（化学計算）" aria-label="追加する勉強" style="margin-top:6px"><div class="row" style="margin-top:6px"><button class="p grow" data-a="addok">追加する（50分）</button><button data-a="noop">やめる</button></div>`;$('#nm').focus();return true},
+ addok:()=>{const n=$('#nm').value.trim();if(n){const d=editDay(cur);(d.names||(d.names={}))[maxIdx(cur,d)]=n}},
+ noop:()=>{},
+ go:v=>{const r=v==='r',name=r?'復習':slots(cur).find(x=>x.i==v).name;startT(r?20:50,name,{date:cur,i:r?'r':+v,name});return true},
+ free:v=>{startT(+v,v==10?'休憩':`タイマー${v}分`,null);return true},
+ tpause:()=>{T.left=left();T.end=0;saveT();unlock();bar();return true},
+ tresume:()=>{audio();T.end=Date.now()+T.left;delete T.left;saveT();lock();bar();return true},
+ tstop:()=>{if(arm('tstop','もう一度押すとタイマーをやめます')){T=null;saveT();unlock();bar()}return true},
+ tdone:()=>{const sl=T.slot,d=editDay(sl.date);sl.i==='r'?d.review=true:d.done[sl.i]=sl.name;T=null;saveT();toast('完了にしました')},
+ tclose:()=>{T=null;saveT();bar();return true},
+ report:v=>{shareText(report(v));return true},
+ export:()=>{pack(own).then(code=>{own.lastBackup=today();save();render();shareText(HEAD+code)});return true},
+ file:()=>{pack(own).then(code=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([HEAD+code],{type:'text/plain'}));a.download=`勉強記録_${today()}.txt`;document.body.appendChild(a);a.click();a.remove();own.lastBackup=today();save();render();toast('ダウンロードに保存しました')});return true},
+ view:()=>{readIn().then(o=>{if(o){viewing=o;tab='log';render();scrollTo(0,0)}});return true},
  close:()=>{viewing=null},
- restore:()=>{const o=parse();if(!o)return true;if(Date.now()-armed>5000){armed=Date.now();toast('今の記録は上書きされます。もう一度押すと復元');return true}own=o;viewing=null;tab='log';armed=0;setTimeout(()=>toast('復元しました'))},
+ restore:()=>{if(arm('restore','今の記録は上書きされます。もう一度押すと戻します'))readIn().then(o=>{if(o){own=o;viewing=null;tab='log';save();render();toast('戻しました')}});return true},
  score:()=>{const subject=$('#ss').value.trim();if(!subject){toast('教科・内容を入れてください');return true}own.scores.push({id:String(Date.now()),date:$('#sd').value||today(),subject,score:$('#sp').value,next:$('#sn').value})},
- delscore:v=>{if(Date.now()-armed>5000){armed=Date.now();toast('もう一度押すと削除します');return true}armed=0;own.scores=own.scores.filter(x=>x.id!==v)},
- start:v=>{try{localStorage.setItem(KEY+'-timer',Date.now()+v*6e4)}catch(e){}end=Date.now()+v*6e4;tick();return true},
- stop:()=>{end=0;try{localStorage.removeItem(KEY+'-timer')}catch(e){}tick();return true}
+ delscore:v=>{if(!arm('del:'+v,'もう一度押すと削除します'))return true;own.scores=own.scores.filter(x=>x.id!==v)}
 };
-let end=0;try{end=+localStorage.getItem(KEY+'-timer')||0}catch(e){}
-function tick(){
- if(end&&Date.now()>=end){A.stop();toast('時間です！おつかれさま');try{navigator.vibrate([300,150,300])}catch(e){}return}
- const t=$('#timer');if(!t)return;const s=end?Math.ceil((end-Date.now())/1000):0;
- t.textContent=end?`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:'--:--'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!A[b.dataset.a](b.dataset.v)){save();render()}});
 document.addEventListener('input',e=>{if(e.target.dataset.f==='memo'){editDay(cur).memo=e.target.value;save()}});
-document.addEventListener('change',e=>{if(e.target.dataset.f==='weekly'){const m=monday(cur);(own.weeks[m]||(own.weeks[m]={}))[e.target.dataset.v]=e.target.checked;save()}});
-// 日付が変わったら「今日」を追いかける
+document.addEventListener('change',e=>{
+ if(e.target.dataset.f==='weekly'){const m=monday(cur);(own.weeks[m]||(own.weeks[m]={}))[e.target.dataset.v]=e.target.checked;save()}
+ if(e.target.id==='fin'&&e.target.files[0])e.target.files[0].text().then(t=>{$('#in').value=t;toast('読み込みました。「見るだけ」か「戻す」を押してください')})});
+// 日付が変わったら「今日」を追いかける。戻ってきたらタイマーと画面ロックを確認
 let seen=today();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seen){if(cur===seen)cur=today();seen=today();month=seen.slice(0,7);render()}});
-setInterval(tick,1000);render();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tick();lock();if(today()!==seen){if(cur===seen)cur=today();seen=today();month=seen.slice(0,7);render()}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(tick,1000);render();lock();
 </script>
 </body>
 </html>
